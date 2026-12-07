@@ -1,5 +1,6 @@
 <main class="auth-shell"><section class="auth-card" aria-live="polite">
   <p class="eyebrow">{{ i18n.locale() === 'en' ? 'EMAIL CONFIRMATION' : 'CONFIRMATION DE L’E-MAIL' }}</p>
   @if (checking()) { <h1>{{ i18n.locale() === 'en' ? 'Confirming your email…' : 'Confirmation de votre adresse…' }}</h1><p class="auth-copy">{{ i18n.locale() === 'en' ? 'Please wait while we verify your confirmation link.' : 'Patientez pendant la vérification du lien.' }}</p> }
+  @else if (success()) { <h1>{{ i18n.locale() === 'en' ? 'Email confirmed' : 'Email confirmé' }}</h1> }
   @else if (failed()) { <h1>{{ i18n.locale() === 'en' ? 'This link could not be verified.' : 'Ce lien n’a pas pu être vérifié.' }}</h1><p class="auth-copy">{{ i18n.locale() === 'en' ? 'It may have expired. Sign in to request a new confirmation email.' : 'Il a peut-être expiré. Connectez-vous pour demander un nouvel e-mail de confirmation.' }}</p><a class="submit-button" routerLink="/auth/login" [queryParams]="{returnUrl: '/contact'}">{{ i18n.locale() === 'en' ? 'Continue to sign in' : 'Continuer vers la connexion' }} <span>↗</span></a> }
 </section><a class="back-link" routerLink="/">{{ i18n.locale() === 'en' ? '← Back to the portfolio' : '← Retour au portfolio' }}</a></main>

@@ -34,7 +34,6 @@ yarn-error.log
 .env
 .env.*
 !.env.example
-/public/supabase-config.json
 .sass-cache/
 /connect.lock
 /coverage

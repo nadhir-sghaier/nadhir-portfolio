@@ -42,8 +42,7 @@ describe('ClientAuth', () => {
     expect(await service.register('Client Name', 'client@example.test', 'Long!Password123', '/contact')).toBe('pending');
     const args = backend.client.auth.signUp.mock.calls[0][0];
     expect(args.options.data.full_name).toBe('Client Name');
-    expect(args.options.emailRedirectTo).toContain('/auth/callback');
-    expect(args.options.emailRedirectTo).toContain('returnTo=%2Fcontact');
+    expect(args.options.emailRedirectTo).toBe('https://portfolio.example.test/auth/callback?returnTo=%2Fcontact');
     expect(service.confirmationPending()).toBe(true);
     expect(service.user()).toBeNull();
   });
@@ -97,10 +96,11 @@ describe('ClientAuth', () => {
 
   it('sends confirmation and password reset requests to the dedicated routes', async () => {
     expect(await service.resendConfirmation(user.email, '/contact')).toBe(true);
-    expect(backend.client.auth.resend.mock.calls[0][0].options.emailRedirectTo).toContain('/auth/callback');
-    expect(backend.client.auth.resend.mock.calls[0][0].options.emailRedirectTo).toContain('returnTo=%2Fcontact');
+    expect(backend.client.auth.resend.mock.calls[0][0].options.emailRedirectTo)
+      .toBe('https://portfolio.example.test/auth/callback?returnTo=%2Fcontact');
     expect(await service.requestPasswordReset(user.email, '/contact')).toBe(true);
-    expect(backend.client.auth.resetPasswordForEmail.mock.calls[0][1].redirectTo).toContain('/auth/update-password');
+    expect(backend.client.auth.resetPasswordForEmail.mock.calls[0][1].redirectTo)
+      .toBe('https://portfolio.example.test/auth/update-password?returnTo=%2Fcontact');
   });
 
   it('requires an active recovery session before updating the password', async () => {

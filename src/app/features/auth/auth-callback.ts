@@ -16,6 +16,7 @@ export class AuthCallback {
   private readonly router = inject(Router);
   readonly failed = signal(false);
   readonly checking = signal(true);
+  readonly success = signal(false);
 
   constructor() { void this.complete(); }
 
@@ -23,9 +24,13 @@ export class AuthCallback {
     try {
       const user = await this.clientAuth.refreshUser();
       if (!user?.email_confirmed_at) { this.failed.set(true); return; }
+      this.success.set(true);
+      this.checking.set(false);
+      await new Promise(resolve => setTimeout(resolve, 1500));
       const returnTo = safeClientReturnUrl(this.route.snapshot.queryParamMap.get('returnTo'), '/contact');
       await this.router.navigateByUrl(returnTo);
     } catch {
+      this.success.set(false);
       this.failed.set(true);
     } finally {
       this.checking.set(false);

@@ -1,0 +1,2 @@
+:host{display:block}.row-actions button:disabled{opacity:.55;cursor:wait}
+.message-detail{max-height:88vh;overflow:auto}.message-fields{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px}.message-fields dt{color:var(--muted)}.message-fields dd{margin:0;overflow-wrap:anywhere}.message-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;max-height:50vh;overflow:auto}.message-attachment{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px;border:1px solid var(--line)}

@@ -1,0 +1,17 @@
+<section class="detail-page">
+  @if (data.loading() && !data.ready()) {
+    <p role="status">{{ i18n.locale() === 'en' ? 'Loading project…' : 'Chargement du projet…' }}</p>
+  } @else if (project; as item) {
+    <a class="text-link back-link" routerLink="/projects">← {{ i18n.locale() === 'en' ? 'All projects' : 'Tous les projets' }}</a>
+    <p class="eyebrow">{{ data.text(item.category, i18n.locale()) || (i18n.locale() === 'en' ? 'Project' : 'Projet') }}</p>
+    <h1 class="display-title">{{ data.text(item.title, i18n.locale()) }}</h1>
+    @if (data.text(item.description, i18n.locale())) { <p class="detail-description">{{ data.text(item.description, i18n.locale()) }}</p> }
+    @if (item.image) { <div class="detail-visual"><img [src]="item.image" [alt]="data.text(item.title, i18n.locale())" loading="lazy" (error)="data.recoverMediaImage(item.imageMediaId, $event)"></div> }
+    <div class="detail-meta"><div><span>{{ i18n.locale() === 'en' ? 'TECHNOLOGIES' : 'TECHNOLOGIES' }}</span><div class="tags">@for (technology of item.technologies; track technology) { <b>{{ technology }}</b> }</div></div><div class="project-links">@if (item.demoUrl) { <a [href]="item.demoUrl" target="_blank" rel="noopener noreferrer">{{ i18n.locale() === 'en' ? 'Live demo' : 'Démo' }} ↗</a> }@if (item.githubUrl) { <a [href]="item.githubUrl" target="_blank" rel="noopener noreferrer">{{ i18n.locale() === 'en' ? 'Source code' : 'Code source' }} ↗</a> }</div></div>
+  } @else {
+    <a class="text-link back-link" routerLink="/projects">← {{ i18n.locale() === 'en' ? 'All projects' : 'Tous les projets' }}</a>
+    <p class="eyebrow">{{ i18n.locale() === 'en' ? 'Project details' : 'Détails du projet' }}</p>
+    <h1 class="display-title">{{ i18n.locale() === 'en' ? 'Project unavailable.' : 'Projet indisponible.' }}</h1>
+    <p class="detail-description">{{ i18n.locale() === 'en' ? 'This project is not available or has not been published.' : 'Ce projet est indisponible ou n’a pas été publié.' }}</p>
+  }
+</section>

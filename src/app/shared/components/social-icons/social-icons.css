@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+
+.social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.social-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: #0b171c;
+  color: var(--ink);
+  font-size: 10px;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.social-link:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.social-link:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.social-link svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: currentColor;
+}
+
+.social-link--whatsapp {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #071216;
+  font-weight: 650;
+}
+
+.social-link--whatsapp:hover {
+  background: #a4f3f5;
+  color: #071216;
+}
+
+@media (max-width: 420px) {
+  .social-icons {
+    gap: 7px;
+  }
+
+  .social-link {
+    min-height: 38px;
+    gap: 7px;
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-link {
+    transition: none;
+  }
+
+  .social-link:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,27 @@
+<section class="about-page">
+  <p class="eyebrow">{{ i18n.locale() === 'en' ? 'About' : 'À propos' }}</p>
+  <h1 class="display-title">{{ name() }}@if (text(data.profile()?.headline)) {<br><em>{{ text(data.profile()?.headline) }}</em>}</h1>
+  <section class="about-section"><p class="section-label">{{ i18n.locale() === 'en' ? 'Biography' : 'Biographie' }}</p><div class="about-copy">
+    @if (text(data.profile()?.bio)) { <p>{{ text(data.profile()?.bio) }}</p> } @else { <p>{{ i18n.locale() === 'en' ? 'No public biography has been added yet.' : 'Aucune biographie publique n’a encore été ajoutée.' }}</p> }
+    @if (text(data.profile()?.location)) { <p>{{ text(data.profile()?.location) }}</p> }
+  </div></section>
+
+  <section class="about-section"><p class="section-label">{{ i18n.locale() === 'en' ? 'Professional experience' : 'Expérience professionnelle' }}</p><div class="timeline">
+    @for (experience of data.experiences(); track experience.id; let i = $index) { <article><span>0{{ i + 1 }}</span><div>@if (experience.logo) { <img class="timeline-logo" [src]="experience.logo" [alt]="experience.company" (error)="data.recoverMediaImage(experience.logoMediaId, $event)"> }<h2>{{ text(experience.position) || employmentType(experience.employmentType) }} · {{ experience.company }}</h2>@if (text(experience.description)) { <p>{{ text(experience.description) }}</p> }@if (experience.location) { <p>{{ experience.location }}</p> }</div><b>{{ dateRange(experience.startDate, experience.endDate, experience.current) }}</b></article> }
+    @empty { <p>{{ i18n.locale() === 'en' ? 'No public experience has been added yet.' : 'Aucune expérience publique n’a encore été ajoutée.' }}</p> }
+  </div></section>
+
+  @if (skillGroups().length) { <section class="about-section"><p class="section-label">{{ i18n.locale() === 'en' ? 'Skills' : 'Compétences' }}</p><div class="timeline">@for (group of skillGroups(); track group.category.id) { <article><span>✳</span><div><h2>{{ text(group.category.name) }}</h2><p>{{ group.names }}</p></div></article> }</div></section> }
+
+  <section class="about-section"><p class="section-label">{{ i18n.locale() === 'en' ? 'Education' : 'Formation' }}</p><div class="timeline">
+    @for (item of data.education(); track item.id) { <article><span>◇</span><div>@if (item.logo) { <img class="timeline-logo" [src]="item.logo" [alt]="item.institution" (error)="data.recoverMediaImage(item.logoMediaId, $event)"> }<h2>{{ text(item.degree) || text(item.field) }} · {{ item.institution }}</h2>@if (text(item.field) || text(item.description)) { <p>{{ text(item.field) }}{{ text(item.description) ? ' · ' + text(item.description) : '' }}</p> }@if (item.location) { <p>{{ item.location }}</p> }</div><b>{{ dateRange(item.startDate, item.endDate, item.current) }}</b></article> }
+    @empty { <p>{{ i18n.locale() === 'en' ? 'No public education records have been added yet.' : 'Aucune formation publique n’a encore été ajoutée.' }}</p> }
+  </div></section>
+
+  <section class="about-section"><p class="section-label">{{ i18n.locale() === 'en' ? 'Certifications' : 'Certifications' }}</p><div class="timeline">
+    @for (item of data.certifications(); track item.id) { <article><span>✳</span><div>@if (item.image) { <img class="timeline-logo" [src]="item.image" [alt]="item.name" (error)="data.recoverMediaImage(item.imageMediaId, $event)"> }<h2>{{ item.name }} · {{ item.organization }}</h2>@if (text(item.description)) { <p>{{ text(item.description) }}</p> }@if (item.credentialId) { <p>{{ i18n.locale() === 'en' ? 'Credential ID' : 'Identifiant' }}: {{ item.credentialId }}</p> }@if (item.credentialUrl) { <a [href]="item.credentialUrl" target="_blank" rel="noopener noreferrer">{{ i18n.locale() === 'en' ? 'View credential' : 'Voir le justificatif' }} ↗</a> }</div><b>{{ formatDate(item.issueDate) }}</b></article> }
+    @empty { <p>{{ i18n.locale() === 'en' ? 'No public certifications have been added yet.' : 'Aucune certification publique n’a encore été ajoutée.' }}</p> }
+  </div></section>
+
+  <section class="about-contact"><h2>{{ i18n.locale() === 'en' ? 'Contact' : 'Contact' }}</h2><div>@if (data.profile()?.cvUrl) { <a class="text-link" [href]="data.profile()?.cvUrl" (click)="openCv($event)">{{ i18n.locale() === 'en' ? 'View CV' : 'Voir le CV' }} <span aria-hidden="true">↗</span></a> } <a class="text-link" routerLink="/contact">{{ i18n.locale() === 'en' ? 'Get in touch' : 'Me contacter' }} <span aria-hidden="true">↗</span></a><app-social-icons [links]="data.socialLinks()" [locale]="i18n.locale()" [whatsappUrl]="data.whatsappUrl(i18n.locale())" /></div></section>
+</section>

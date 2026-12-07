@@ -1,0 +1,8 @@
+<main class="not-found-page">
+  <section class="not-found-card" aria-labelledby="not-found-title">
+    <p class="eyebrow">404 <span>—</span> {{ i18n.locale() === 'en' ? 'NOT FOUND' : 'INTROUVABLE' }}</p>
+    <h1 id="not-found-title">{{ i18n.locale() === 'en' ? 'This page does not exist.' : 'Cette page n’existe pas.' }}</h1>
+    <p>{{ i18n.locale() === 'en' ? 'The link may be outdated, or the address may be incorrect.' : 'Le lien est peut-être obsolète ou l’adresse incorrecte.' }}</p>
+    <a routerLink="/">{{ i18n.locale() === 'en' ? 'Back to the portfolio' : 'Retour au portfolio' }} <span aria-hidden="true">↗</span></a>
+  </section>
+</main>

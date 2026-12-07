@@ -1,0 +1,80 @@
+<section class="manager-page">
+  <div class="page-heading"><div><p class="admin-eyebrow">{{ language() === 'en' ? 'CONTENT WORKSPACE' : 'ESPACE DE CONTENU' }}</p><h1>{{ t(config().title) }}</h1><p>{{ t(config().description) }}</p></div><button class="primary-button" type="button" [disabled]="data.loading() || (isSingleton() && count() > 0)" (click)="openCreate()">＋ {{ language() === 'en' ? 'Add' : 'Ajouter' }} {{ t(config().singular).toLowerCase() }}</button></div>
+  <div class="session-note" role="note"><span aria-hidden="true">ⓘ</span><div><b>{{ language() === 'en' ? 'Supabase managed content' : 'Contenu géré par Supabase' }}</b><p>{{ language() === 'en' ? 'Changes are saved to PostgreSQL. Public pages only receive records permitted by database publication policies.' : 'Les modifications sont enregistrées dans PostgreSQL. Le site public ne reçoit que les contenus autorisés par les politiques de publication.' }}</p></div></div>
+  @if (data.notice()) { <p class="feedback success" role="status">{{ data.notice() }}</p> }
+      @if (data.error()) { <p class="feedback error" role="alert">{{ data.error() }}</p> }
+  @if (data.collectionErrors()[collection()]) { <p class="feedback error" role="alert">{{ data.collectionErrors()[collection()] }} <button type="button" (click)="retryLoad()" [disabled]="data.loading()">{{ language() === 'en' ? 'Retry section' : 'Réessayer' }}</button></p> }
+  <div class="toolbar"><label class="search"><span class="sr-only">{{ language() === 'en' ? 'Search records' : 'Rechercher' }}</span><span aria-hidden="true">⌕</span><input type="search" [placeholder]="language() === 'en' ? 'Search records…' : 'Rechercher…'" [value]="query()" (input)="query.set($any($event.target).value)"></label><label><span>{{ language() === 'en' ? 'Sort' : 'Trier' }}</span><select [value]="sort()" (change)="sort.set($any($event.target).value)"><option value="newest">{{ language() === 'en' ? 'Newest first' : 'Plus récent' }}</option><option value="oldest">{{ language() === 'en' ? 'Oldest first' : 'Plus ancien' }}</option><option value="az">A–Z</option></select></label>@if (config().statusOptions?.length) { <label><span>{{ language() === 'en' ? 'Status' : 'Statut' }}</span><select [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)"><option value="all">{{ language() === 'en' ? 'All statuses' : 'Tous' }}</option>@for (status of config().statusOptions; track status) { <option [value]="status">{{ status }}</option> }</select></label>}<span class="record-count">{{ records().length }} / {{ count() }}</span></div>
+  <div class="record-list">
+    @for (record of records(); track record.id) { <article class="record-row"><div class="record-icon" aria-hidden="true">{{ t(config().singular).slice(0,1) }}</div><div class="record-copy"><h2>{{ label(record) }}</h2><p>{{ sublabel(record) || record.values['description_en'] || record.values['bio_en'] || (language() === 'en' ? 'No summary provided' : 'Aucun résumé') }}</p><small>{{ language() === 'en' ? 'Updated' : 'Modifié' }} {{ record.updatedAt | date:'medium' }}</small></div>@if (config().statusOptions?.length) { <select class="status-select" [disabled]="data.loading()" [attr.aria-label]="(language() === 'en' ? 'Status for ' : 'Statut de ') + label(record)" [value]="record.values['status'] || config().statusOptions![0]" (change)="updateStatus(record.id, $any($event.target).value)">@for (status of config().statusOptions; track status) { <option [value]="status">{{ status }}</option> }</select> }<div class="row-actions">@if (collection() === 'media') { <button type="button" [disabled]="data.loading()" (click)="openAsset(record)">{{ language() === 'en' ? 'Open file' : 'Ouvrir le fichier' }}</button> }<button type="button" [disabled]="data.loading()" (click)="collection() === 'messages' ? openMessage(record) : openEdit(record.id)">{{ collection() === 'messages' ? (language() === 'en' ? 'View' : 'Voir') : (language() === 'en' ? 'Edit' : 'Modifier') }}</button><button type="button" class="delete-button" [disabled]="data.loading()" (click)="remove(record.id)">{{ language() === 'en' ? 'Delete' : 'Supprimer' }}</button></div></article> }
+    @empty { @if (data.collectionErrors()[collection()]) { } @else if (data.loading()) { <div class="empty-state"><p>{{ language() === 'en' ? 'Loading records…' : 'Chargement…' }}</p></div> } @else { <div class="empty-state"><span aria-hidden="true">✳</span><h2>{{ query() ? (language() === 'en' ? 'No matching records' : 'Aucun résultat') : (language() === 'en' ? 'No records yet' : 'Aucun élément pour le moment') }}</h2><p>{{ language() === 'en' ? 'Create a record here. Published and active records are served by the public portfolio.' : 'Ajoutez un élément pour préparer cette section. Rien ne sera publié avant la connexion d’un service de contenu.' }}</p>@if (!query()) { <button type="button" class="secondary-button" (click)="openCreate()">＋ {{ language() === 'en' ? 'Create first record' : 'Créer le premier élément' }}</button> }</div> } }
+  </div>
+</section>
+
+@if (editorOpen()) {
+  <div class="dialog-backdrop" (click)="closeEditor()">
+    <section class="editor-dialog" role="dialog" aria-modal="true" [attr.aria-label]="editingId() ? (language() === 'en' ? 'Edit record' : 'Modifier') : (language() === 'en' ? 'Create record' : 'Créer')" (click)="$event.stopPropagation()">
+      <header><div><p class="admin-eyebrow">{{ language() === 'en' ? 'DATABASE RECORD' : 'CONTENU EN BASE' }}</p><h2>{{ editingId() ? (language() === 'en' ? 'Edit' : 'Modifier') : (language() === 'en' ? 'Create' : 'Créer') }} {{ t(config().singular).toLowerCase() }}</h2></div><button type="button" class="close-button" (click)="closeEditor()" [attr.aria-label]="language() === 'en' ? 'Close editor' : 'Fermer'">×</button></header>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @for (field of fields(); track field.key) {
+          @if (field.localized) {
+            <fieldset class="localized-field">
+              <legend>{{ t(field.label) }}</legend>
+              <div class="localized-grid">
+                @for (languageCode of ['en', 'fr']; track languageCode) {
+                  <label>{{ languageCode === 'en' ? 'English' : 'Français' }}
+                    @if (field.type === 'textarea') {
+                      <textarea rows="4" [formControlName]="field.key + '_' + languageCode"></textarea>
+                    } @else {
+                      <input [type]="field.type || 'text'" [formControlName]="field.key + '_' + languageCode">
+                    }
+                    @if (hasError(field.key + '_' + languageCode)) {
+                      <small>{{ validationMessage(field.key + '_' + languageCode, field) }}</small>
+                    }
+                  </label>
+                }
+              </div>
+            </fieldset>
+          } @else {
+            <label class="form-field">
+              {{ collection() === 'socialLinks' && field.key === 'url' && form.controls['platform'].value === 'whatsapp'
+                ? (language() === 'en' ? 'Phone number' : 'Numéro de téléphone')
+                : t(field.label) }}
+              @if (field.type === 'select') {
+                <select [formControlName]="field.key" (change)="onFieldChange(field.key, $any($event.target).value)">
+                  @for (option of field.options; track option) { <option [value]="option">{{ option }}</option> }
+                </select>
+              } @else if (field.type === 'file') {
+                <input type="file" (change)="onFileChange($event, field.key)" accept="application/pdf,image/jpeg,image/png,image/webp,image/avif">
+                @if (fileNames()[field.key] || form.controls[field.key].value) {
+                  <small>{{ fileNames()[field.key] || form.controls[field.key].value }} · {{ language() === 'en' ? 'upload on save' : 'envoi à l’enregistrement' }}</small>
+                }
+              } @else if (collection() === 'socialLinks' && field.key === 'url' && form.controls['platform'].value === 'whatsapp') {
+                <input type="tel" inputmode="tel" autocomplete="tel" placeholder="+216 12 345 678" [formControlName]="field.key">
+              } @else if (field.type === 'textarea') {
+                <textarea rows="4" [formControlName]="field.key"></textarea>
+              } @else {
+                <input [type]="field.type || 'text'" [formControlName]="field.key">
+              }
+              @if (hasError(field.key)) { <small>{{ validationMessage(field.key, field) }}</small> }
+            </label>
+          }
+        }
+        @if (config().statusOptions?.length) { <label class="form-field">{{ language() === 'en' ? 'Publication status' : 'Statut' }}<select formControlName="status">@for (status of config().statusOptions; track status) { <option [value]="status">{{ status }}</option> }</select></label> }
+        @if (collection() === 'media' || fields().some(field => field.type === 'file')) { <p class="upload-note">{{ language() === 'en' ? 'Selected files upload to private Supabase Storage when you save. Files stay private until their related content is published.' : 'Les fichiers sont envoyés dans le stockage privé Supabase à l’enregistrement. Ils restent privés jusqu’à la publication du contenu associé.' }}</p> }
+        <footer><button type="button" class="secondary-button" (click)="closeEditor()">{{ language() === 'en' ? 'Cancel' : 'Annuler' }}</button><button type="submit" class="primary-button" [disabled]="data.loading()">{{ data.loading() ? (language() === 'en' ? 'Saving…' : 'Enregistrement…') : (language() === 'en' ? 'Save to Supabase' : 'Enregistrer dans Supabase') }}</button></footer>
+      </form>
+    </section>
+  </div>
+}
+@if (viewingMessage(); as message) {
+  <div class="dialog-backdrop" (click)="closeMessage()">
+    <section class="editor-dialog message-detail" role="dialog" aria-modal="true" [attr.aria-label]="language() === 'en' ? 'Message details' : 'D�tails du message'" (click)="$event.stopPropagation()">
+      <header><div><p class="admin-eyebrow">{{ language() === 'en' ? 'MESSAGE DETAILS' : 'D�TAILS DU MESSAGE' }}</p><h2>{{ message.values['subject'] || (language() === 'en' ? 'No subject' : 'Sans sujet') }}</h2></div><button type="button" class="close-button" (click)="closeMessage()" [attr.aria-label]="language() === 'en' ? 'Close' : 'Fermer'">�</button></header>
+      <dl class="message-fields"><dt>{{ language() === 'en' ? 'Client name' : 'Nom du client' }}</dt><dd>{{ message.values['name'] }}</dd><dt>{{ message.values['userId'] && message.values['origin'] === 'client' ? (language() === 'en' ? 'Verified email' : 'E-mail v�rifi�') : (language() === 'en' ? 'Sender email' : 'E-mail de l�exp�diteur') }}</dt><dd>{{ message.values['email'] }}</dd><dt>{{ language() === 'en' ? 'Submitted' : 'Envoy� le' }}</dt><dd>{{ message.createdAt | date:'medium' }}</dd><dt>{{ language() === 'en' ? 'Status' : 'Statut' }}</dt><dd>{{ message.values['status'] }}</dd></dl>
+      <h3>{{ language() === 'en' ? 'Message' : 'Message' }}</h3><p class="message-content">{{ message.values['content'] }}</p>
+      @if (message.values['attachmentPath']) { <div class="message-attachment"><span>{{ message.values['attachmentName'] }}</span><button type="button" class="secondary-button" [disabled]="attachmentLoading()" (click)="downloadMessageAttachment(message)">{{ attachmentLoading() ? (language() === 'en' ? 'Preparing�' : 'Pr�paration�') : (language() === 'en' ? 'Download attachment' : 'T�l�charger la pi�ce jointe') }}</button></div> }
+      @if (data.error()) { <p class="feedback error" role="alert">{{ data.error() }}</p> }
+    </section>
+  </div>
+}

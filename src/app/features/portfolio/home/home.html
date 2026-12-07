@@ -1,0 +1,30 @@
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">{{ profileHeadline() || (i18n.locale() === 'en' ? 'Portfolio' : 'Portfolio') }}</p>
+    <h1 class="display-title">{{ profileName() }}@if (profileHeadline()) {<br><em>{{ profileHeadline() }}</em>}</h1>
+    <p class="hero-lede">{{ profileText() || (i18n.locale() === 'en' ? 'Profile details will appear here when published.' : 'Les informations du profil apparaîtront ici une fois publiées.') }}</p>
+    @if (location()) { <p class="service-note">{{ location() }}</p> }
+    <div class="hero-actions"><a class="button-primary" routerLink="/contact">{{ i18n.locale() === 'en' ? 'Get in touch' : 'Me contacter' }} <span aria-hidden="true">↗</span></a><a class="button-secondary" routerLink="/projects">{{ i18n.locale() === 'en' ? 'View projects' : 'Voir les projets' }} <span aria-hidden="true">↓</span></a></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="art-grid"></div><div class="art-orbit"></div><div class="device"><div class="device-camera"></div><div class="device-ui"><i></i><i></i><i></i><b>{{ profileName() }}</b><span></span></div></div>@if (data.profile()?.avatarUrl) { <img class="profile-avatar" [src]="data.profile()?.avatarUrl" [alt]="profileName()" (error)="data.recoverMediaImage(data.profile()?.avatarMediaId, $event)"> }</div>
+</section>
+
+<section class="section-block intro" id="about"><div><p class="section-label">{{ i18n.locale() === 'en' ? 'Introduction' : 'Présentation' }}</p></div><div class="intro-copy">@if (profileHeadline()) { <h2>{{ profileHeadline() }}</h2> }@if (profileText()) { <p>{{ profileText() }}</p> }@else { <p>{{ i18n.locale() === 'en' ? 'A public biography has not been added yet.' : 'Aucune biographie publique n’a encore été ajoutée.' }}</p> }<a class="text-link" routerLink="/about">{{ i18n.locale() === 'en' ? 'About' : 'À propos' }} <span aria-hidden="true">↗</span></a></div></section>
+
+<section class="section-block capabilities"><div><p class="section-label">{{ i18n.locale() === 'en' ? 'Skills' : 'Compétences' }}</p><h2>{{ i18n.locale() === 'en' ? 'Skills and areas of focus.' : 'Compétences et domaines.' }}</h2></div><div>
+  @for (category of categories(); track category.id) { <section class="skill-category"><h3>{{ skillTitle(category) }}</h3><div class="skill-list">@for (skill of skillsFor(category); track skill.id; let i = $index) { <div><span>0{{ i + 1 }}</span><b>{{ skill.name }}</b><span>{{ skill.level }}%</span></div> }</div></section> }
+  @if (!data.skills().length) { <p class="experience-note">{{ i18n.locale() === 'en' ? 'No public skills have been added yet.' : 'Aucune compétence publique n’a encore été ajoutée.' }}</p> }
+</div></section>
+
+<section class="section-block work"><div class="work-heading"><div><p class="section-label">{{ i18n.locale() === 'en' ? 'Selected work' : 'Projets' }}</p><h2>{{ i18n.locale() === 'en' ? 'Published projects.' : 'Projets publiés.' }}</h2></div><a class="text-link" routerLink="/projects">{{ i18n.locale() === 'en' ? 'All projects' : 'Tous les projets' }} <span aria-hidden="true">↗</span></a></div>
+  @if (featuredProjects().length) { <div class="home-projects">@for (project of featuredProjects(); track project.id) { <a class="home-project" [routerLink]="['/projects',project.slug]">@if (project.image) { <img [src]="project.image" [alt]="data.text(project.title, i18n.locale())" loading="lazy" (error)="data.recoverMediaImage(project.imageMediaId, $event)"> }<span>{{ data.text(project.category, i18n.locale()) }}</span><h3>{{ data.text(project.title, i18n.locale()) }}</h3><p>{{ data.text(project.description, i18n.locale()) }}</p><div>@for (tag of project.technologies; track tag) { <i>{{ tag }}</i> }</div></a> }</div> }
+  @else { <div class="empty-project"><span class="empty-mark" aria-hidden="true">✳</span><p>{{ i18n.locale() === 'en' ? 'There are no featured public projects yet.' : 'Aucun projet public à la une pour le moment.' }}</p><a routerLink="/projects">{{ i18n.locale() === 'en' ? 'Browse published projects' : 'Voir les projets publiés' }} ↗</a></div> }
+</section>
+
+<section class="section-block experience-preview"><div><p class="section-label">{{ i18n.locale() === 'en' ? 'Experience' : 'Expérience' }}</p><h2>{{ i18n.locale() === 'en' ? 'Professional experience.' : 'Expérience professionnelle.' }}</h2></div><div class="placeholder-note">
+  @for (experience of data.experiences().slice(0, 2); track experience.id) { <article><span>{{ experience.company }}</span><p>{{ data.text(experience.position, i18n.locale()) }} · {{ dateRange(experience.startDate, experience.endDate, experience.current) }}</p></article> }
+  @if (!data.experiences().length) { <p>{{ i18n.locale() === 'en' ? 'No public experience has been added yet.' : 'Aucune expérience publique n’a encore été ajoutée.' }}</p> }
+  <a class="text-link" routerLink="/about">{{ i18n.locale() === 'en' ? 'Full background' : 'Parcours complet' }} <span aria-hidden="true">↗</span></a>
+</div></section>
+
+<section class="closing-cta"><p class="eyebrow">{{ i18n.locale() === 'en' ? 'Contact' : 'Contact' }}</p><h2>{{ data.settingText('home.closing.title', i18n.locale(), i18n.locale() === 'en' ? 'Start a conversation.' : 'Parlons de votre projet.') }}</h2><a routerLink="/contact">{{ i18n.locale() === 'en' ? 'Send a message' : 'Envoyer un message' }} <span aria-hidden="true">↗</span></a><app-social-icons [links]="data.socialLinks()" [locale]="i18n.locale()" [whatsappUrl]="data.whatsappUrl(i18n.locale())" /></section>

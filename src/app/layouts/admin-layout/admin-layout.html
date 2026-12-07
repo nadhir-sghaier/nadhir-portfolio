@@ -1,0 +1,17 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" routerLink="/admin" aria-label="Nadhir admin workspace">n<span>.</span><small>STUDIO / ADMIN</small></a>
+    <p class="admin-nav-label">{{ i18n.locale() === 'en' ? 'WORKSPACE' : 'ESPACE DE TRAVAIL' }}</p>
+    <nav aria-label="Admin navigation">
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><span>⌂</span>{{ i18n.locale() === 'en' ? 'Overview' : 'Vue générale' }}</a>
+      <p>{{ i18n.locale() === 'en' ? 'PORTFOLIO' : 'PORTFOLIO' }}</p>
+      @for (item of contentLinks; track item.key) { <a [routerLink]="['/admin/manage', item.key]" routerLinkActive="active"><span>{{ item.icon }}</span>{{ i18n.locale() === 'en' ? item.en : item.fr }}</a> }
+    </nav>
+    <div class="sidebar-bottom"><a class="public-link" routerLink="/">↗ {{ i18n.locale() === 'en' ? 'View public website' : 'Voir le site public' }}</a><div class="admin-user"><span>N</span><div><b>Nadhir</b><small>{{ i18n.locale() === 'en' ? 'Workspace' : 'Espace de travail' }}</small></div></div></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><span class="mobile-brand">n<span>.</span> / </span>{{ i18n.locale() === 'en' ? 'Portfolio management' : 'Gestion du portfolio' }}</div><div class="top-actions"><span class="memory-indicator"><i></i>Supabase</span><button type="button" (click)="i18n.toggle()" [attr.aria-label]="i18n.locale() === 'en' ? 'Switch to French' : 'Passer en anglais'">{{ i18n.locale() === 'en' ? 'FR' : 'EN' }}</button><button type="button" (click)="signOut()">{{ i18n.locale() === 'en' ? 'Sign out' : 'Déconnexion' }}</button></div></header>
+    @if (auth.error()) { <p class="admin-signout-error" role="alert">{{ auth.error() }}</p> }
+    <router-outlet />
+  </main>
+</div>

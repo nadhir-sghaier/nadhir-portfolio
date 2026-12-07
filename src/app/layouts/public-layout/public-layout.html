@@ -1,0 +1,30 @@
+<div class="site-shell">
+  <header class="site-header" id="top">
+    <a class="wordmark" routerLink="/" aria-label="Nadhir home">n<span>.</span></a>
+    <nav class="main-nav" [attr.aria-label]="i18n.locale() === 'en' ? 'Primary navigation' : 'Navigation principale'">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.locale() === 'en' ? 'Home' : 'Accueil' }}</a>
+      <a routerLink="/about" routerLinkActive="active">{{ i18n.locale() === 'en' ? 'About' : 'À propos' }}</a>
+      <a routerLink="/projects" routerLinkActive="active">{{ i18n.locale() === 'en' ? 'Projects' : 'Projets' }}</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="locale-button" type="button" (click)="i18n.toggle()" [attr.aria-label]="i18n.locale() === 'en' ? 'Switch to French' : 'Passer en anglais'">{{ i18n.locale() === 'en' ? 'FR' : 'EN' }} <span aria-hidden="true">↗</span></button>
+      @if (clientAuth.user()) {
+        <button class="client-session-action" type="button" (click)="signOutClient()">{{ i18n.locale() === 'en' ? 'Sign out' : 'Se déconnecter' }}</button>
+      } @else {
+        <a class="client-session-action" routerLink="/auth/login">{{ i18n.locale() === 'en' ? 'Client sign in' : 'Espace client' }}</a>
+      }
+      <a class="availability" routerLink="/contact"><span></span>{{ i18n.locale() === 'en' ? 'Let’s connect' : 'Échangeons' }}</a>
+    </div>
+  </header>
+  <main>
+    @if (data.loading() && !data.ready()) { <p class="public-load-status" role="status">{{ i18n.locale() === 'en' ? 'Loading portfolio content…' : 'Chargement du portfolio…' }}</p> }
+    @if (data.error()) { <aside class="public-load-error" role="alert"><span>{{ data.error() }}</span><button type="button" (click)="data.load(true)" [disabled]="data.loading()">{{ i18n.locale() === 'en' ? 'Retry' : 'Réessayer' }}</button></aside> }
+    <router-outlet />
+  </main>
+  <footer class="site-footer">
+    <span>© {{ currentYear }} {{ data.profile()?.name || data.settingText('site.name', i18n.locale(), 'Portfolio') }}</span>
+    <span>{{ data.settingText('site.tagline', i18n.locale(), 'Portfolio') }}</span>
+    <a href="#top">{{ i18n.locale() === 'en' ? 'Back to top ↑' : 'Haut de page ↑' }}</a>
+  </footer>
+</div>

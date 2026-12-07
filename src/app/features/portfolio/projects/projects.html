@@ -1,0 +1,14 @@
+<section class="projects-page">
+  <p class="eyebrow">{{ i18n.locale() === 'en' ? 'Portfolio · Project showcase' : 'Portfolio · Projets' }}</p>
+  <div class="projects-title"><h1 class="display-title">{{ i18n.locale() === 'en' ? 'Published' : 'Projets' }}<br><em>{{ i18n.locale() === 'en' ? 'projects.' : 'publiés.' }}</em></h1><p>{{ data.settingText('projects.intro', i18n.locale(), i18n.locale() === 'en' ? 'Browse the projects published in this portfolio.' : 'Découvrez les projets publiés dans ce portfolio.') }}</p></div>
+  @if (projects.length) {
+    <div class="filter-row" [attr.aria-label]="i18n.locale() === 'en' ? 'Filter projects by technology' : 'Filtrer les projets par technologie'"><span>{{ i18n.locale() === 'en' ? 'TECHNOLOGY' : 'TECHNOLOGIE' }}</span>@for (technology of technologies(); track technology) { <button type="button" [class.selected]="selectedTechnology() === technology" (click)="selectedTechnology.set(technology)">{{ technology === 'all' ? (i18n.locale() === 'en' ? 'All' : 'Tous') : technology }}</button> }</div>
+    <div class="project-grid">@for (project of visibleProjects(); track project.id) {
+      <article class="project-card"><a class="project-card-main" [routerLink]="['/projects', project.slug]"><div class="project-visual">@if (project.image) { <img [src]="project.image" [alt]="projectTitle(project)" loading="lazy" (error)="data.recoverMediaImage(project.imageMediaId, $event)"> }<span>{{ projectTitle(project) }}</span><b aria-hidden="true">↗</b></div><div class="card-info"><h2>{{ projectTitle(project) }}</h2><span aria-hidden="true">↗</span></div></a>
+        @if (projectDescription(project)) { <p>{{ projectDescription(project) }}</p> }
+        <div class="tags">@if (projectCategory(project)) { <span>{{ projectCategory(project) }}</span> }@for (technology of project.technologies; track technology) { <span>{{ technology }}</span> }</div>
+        <div class="project-links">@if (project.demoUrl) { <a [href]="project.demoUrl" target="_blank" rel="noopener noreferrer">{{ i18n.locale() === 'en' ? 'Live demo' : 'Démo' }} ↗</a> }@if (project.githubUrl) { <a [href]="project.githubUrl" target="_blank" rel="noopener noreferrer">{{ i18n.locale() === 'en' ? 'Source code' : 'Code source' }} ↗</a> }</div>
+      </article>
+    }</div>
+  } @else { <div class="empty-state"><span aria-hidden="true">✳</span><h2>{{ i18n.locale() === 'en' ? 'No public projects yet.' : 'Aucun projet public pour le moment.' }}</h2><p>{{ i18n.locale() === 'en' ? 'Published projects will appear here.' : 'Les projets publiés apparaîtront ici.' }}</p></div> }
+</section>

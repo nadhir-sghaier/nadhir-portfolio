@@ -1,0 +1,32 @@
+<section class="contact-page">
+  <p class="eyebrow">{{ i18n.locale() === 'en' ? 'Contact · Start a conversation' : 'Contact · Parlons de votre projet' }}</p>
+  <h1 class="display-title">{{ data.settingText('contact.heading', i18n.locale(), 'Contact') }}<br><em>{{ data.settingText('contact.subheading', i18n.locale(), i18n.locale() === 'en' ? 'Send a message.' : 'Envoyer un message.') }}</em></h1>
+  <div class="contact-body">
+    <div class="contact-intro"><p>{{ data.settingText('contact.intro', i18n.locale(), i18n.locale() === 'en' ? 'Use the form to send a message.' : 'Utilisez le formulaire pour envoyer un message.') }}</p>@if (data.contact()?.email) { <a class="public-email" [href]="'mailto:' + data.contact()?.email">{{ data.contact()?.email }}</a> }@if (data.contact()?.website) { <a class="public-email" [href]="data.contact()?.website" target="_blank" rel="noopener noreferrer">{{ data.contact()?.website }}</a> }<span>{{ data.contact()?.location?.[i18n.locale()] || '' }}{{ data.contact()?.phone ? ' · ' + data.contact()?.phone : '' }}</span><app-social-icons [links]="data.socialLinks()" [locale]="i18n.locale()" [whatsappUrl]="data.whatsappUrl(i18n.locale())" /></div>
+    <div class="contact-form-column">
+    @if (!clientAuth.user()) { <div class="auth-note" role="note"><p>{{ i18n.locale() === 'en' ? 'You can prepare your message here. Sign in or create an account when you are ready to send it.' : 'Préparez votre message ici. Connectez-vous ou créez un compte au moment de l’envoyer.' }}</p><div class="auth-actions"><a routerLink="/auth/login" [queryParams]="{returnUrl: '/contact'}">{{ i18n.locale() === 'en' ? 'Sign in' : 'Se connecter' }}</a><a routerLink="/auth/register" [queryParams]="{returnUrl: '/contact'}">{{ i18n.locale() === 'en' ? 'Create account' : 'Créer un compte' }}</a></div></div> }
+    @else if (!clientAuth.user()?.email_confirmed_at) { <div class="auth-note" role="status"><p>{{ i18n.locale() === 'en' ? 'Confirm your email before sending. Your message and attachment stay on this page.' : 'Confirmez votre adresse avant l’envoi. Votre message et votre pièce jointe restent sur cette page.' }}</p><button type="button" class="text-button" [disabled]="clientAuth.loading()" (click)="clientAuth.resendConfirmation(clientAuth.user()?.email ?? '')">{{ clientAuth.loading() ? (i18n.locale() === 'en' ? 'Sending…' : 'Envoi…') : (i18n.locale() === 'en' ? 'Resend confirmation email' : 'Renvoyer l’e-mail de confirmation') }}</button></div> }
+    <form [formGroup]="contactForm" (ngSubmit)="submit()" novalidate>
+      <label for="name">{{ i18n.locale() === 'en' ? 'Your name' : 'Votre nom' }}</label>
+      <input id="name" type="text" autocomplete="name" formControlName="name" [attr.aria-invalid]="contactForm.controls.name.touched && contactForm.controls.name.invalid" [attr.aria-describedby]="contactForm.controls.name.touched && contactForm.controls.name.invalid ? 'name-error' : null">
+      @if (contactForm.controls.name.touched && contactForm.controls.name.invalid) { <small id="name-error" class="field-error">{{ i18n.locale() === 'en' ? 'Enter your name (100 characters maximum).' : 'Saisissez votre nom (100 caractères maximum).' }}</small> }
+      <label for="email">{{ i18n.locale() === 'en' ? 'Work email' : 'Adresse e-mail' }}</label>
+      <input id="email" type="email" autocomplete="email" formControlName="email" readonly aria-readonly="true">
+      <label for="subject">{{ i18n.locale() === 'en' ? 'Subject' : 'Sujet' }}</label>
+<input id="subject" type="text" maxlength="200" formControlName="subject" [attr.aria-invalid]="contactForm.controls.subject.touched && contactForm.controls.subject.invalid" [attr.aria-describedby]="contactForm.controls.subject.touched && contactForm.controls.subject.invalid ? 'subject-error' : null">
+@if (contactForm.controls.subject.touched && contactForm.controls.subject.invalid) { <small id="subject-error" class="field-error">{{ i18n.locale() === 'en' ? 'Enter a subject (200 characters maximum).' : 'Saisissez un sujet (200 caract&#232;res maximum).' }}</small> }
+      <label for="message">{{ i18n.locale() === 'en' ? 'Project details' : 'Détails du projet' }}</label>
+      <textarea id="message" rows="5" [attr.placeholder]="i18n.locale() === 'en' ? 'What would you like to build?' : 'Que souhaitez-vous créer ?'" formControlName="message" [attr.aria-invalid]="contactForm.controls.message.touched && contactForm.controls.message.invalid" [attr.aria-describedby]="contactForm.controls.message.touched && contactForm.controls.message.invalid ? 'message-error' : null"></textarea>
+      @if (contactForm.controls.message.touched && contactForm.controls.message.invalid) { <small id="message-error" class="field-error">{{ i18n.locale() === 'en' ? 'Write between 10 and 3,000 characters.' : 'Saisissez entre 10 et 3 000 caractères.' }}</small> }
+      <label for="attachment">{{ i18n.locale() === 'en' ? 'Project document (optional)' : 'Document du projet (facultatif)' }}</label>
+      <input #attachmentInput id="attachment" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg" (change)="onAttachmentChange($event)">
+      @if (selectedFile(); as file) { <div class="attachment-choice"><span>{{ file.name }}</span><button type="button" class="text-button" (click)="removeAttachment(attachmentInput)">{{ i18n.locale() === 'en' ? 'Remove' : 'Retirer' }}</button></div> }
+      @if (fileError()) { <small class="field-error" role="alert">{{ fileError() }}</small> }
+      @if (uploadProgress() !== null) { <progress max="100" [value]="uploadProgress()"></progress><small>{{ i18n.locale() === 'en' ? 'Uploading attachment…' : 'Envoi de la pièce jointe…' }} {{ uploadProgress() }}%</small> }
+      <button type="submit" [disabled]="sending()">{{ sending() ? (i18n.locale() === 'en' ? 'Sending…' : 'Envoi…') : (i18n.locale() === 'en' ? 'Send message' : 'Envoyer le message') }} <span aria-hidden="true">↗</span></button>
+      @if (sent()) { <p class="form-success" role="status">{{ i18n.locale() === 'en' ? 'Thank you. Your message was sent.' : 'Merci. Votre message a été envoyé.' }}</p> }
+      @if (sendError()) { <p class="field-error" role="alert">{{ sendError() }}</p> }
+    </form>
+    </div>
+  </div>
+</section>

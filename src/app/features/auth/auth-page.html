@@ -1,0 +1,72 @@
+<main class="auth-shell">
+  <div class="auth-topline">
+    <a class="auth-brand" routerLink="/">n<span>.</span></a>
+    <button class="locale-switch" type="button" (click)="toggleLocale()">{{ i18n.locale() === 'en' ? 'FR' : 'EN' }}</button>
+  </div>
+  <section class="auth-card">
+    <p class="eyebrow">{{ mode === 'login' ? (i18n.locale() === 'en' ? 'ACCOUNT ACCESS' : 'ACCÈS AU COMPTE') : (i18n.locale() === 'en' ? 'CLIENT ACCESS' : 'ESPACE CLIENT') }}</p>
+    @if (mode === 'login') {
+      <h1>{{ i18n.locale() === 'en' ? 'Welcome back.' : 'Bon retour.' }}</h1>
+      <p class="auth-copy">{{ i18n.locale() === 'en' ? 'Sign in to continue to your account.' : 'Connectez-vous pour accéder à votre compte.' }}</p>
+      @if (route.snapshot.queryParamMap.get('reason') === 'password-updated') { <div class="auth-success" role="status">{{ i18n.locale() === 'en' ? 'Your password has been updated. Sign in with your new password.' : 'Votre mot de passe a �t� modifi�. Connectez-vous avec votre nouveau mot de passe.' }}</div> }
+      @if (route.snapshot.queryParamMap.get('reason') === 'contact') { <div class="auth-alert" role="alert">{{ i18n.locale() === 'en' ? 'Please sign in or create an account before sending your contact message.' : 'Connectez-vous ou créez un compte avant d’envoyer votre message.' }}</div> }
+      @if (route.snapshot.queryParamMap.get('setup') === 'supabase' && !backend.configured()) { <div class="auth-alert" role="alert">{{ backend.configurationError() }}</div> }
+      @if (errorMessage()) { <div class="auth-error" role="alert">{{ errorMessage() }}</div> }
+      @if (roleChecking()) { <div class="auth-alert" role="status" aria-live="polite">{{ i18n.locale() === 'en' ? 'Verifying your account access…' : 'Vérification de l’accès à votre compte…' }}</div> }
+      @if (showRoleCheckError()) {
+        <div class="auth-error" role="alert">
+          <p>{{ i18n.locale() === 'en' ? 'We could not verify access for this account. Retry or sign out and try again.' : 'Impossible de vérifier l’accès à ce compte. Réessayez ou déconnectez-vous.' }}</p>
+          <div class="auth-role-actions">
+            <button type="button" class="inline-action" [disabled]="roleChecking()" (click)="retryAuthorization()">{{ i18n.locale() === 'en' ? 'Retry verification' : 'Réessayer la vérification' }}</button>
+            <button type="button" class="inline-action" [disabled]="roleChecking()" (click)="signOutAfterAuthorizationFailure()">{{ i18n.locale() === 'en' ? 'Sign out' : 'Se déconnecter' }}</button>
+          </div>
+        </div>
+      }
+      @if (clientAuth.confirmationPending()) { <div class="auth-alert" role="status"><b>{{ i18n.locale() === 'en' ? 'Email confirmation required' : 'Confirmation de l’e-mail requise' }}</b><p>{{ i18n.locale() === 'en' ? 'Check your inbox, then confirm your email before signing in.' : 'Consultez votre boîte de réception et confirmez votre adresse avant de vous connecter.' }}</p><button type="button" class="inline-action" [disabled]="clientAuth.loading()" (click)="resendConfirmation()">{{ clientAuth.loading() ? (i18n.locale() === 'en' ? 'Sending…' : 'Envoi…') : (i18n.locale() === 'en' ? 'Resend confirmation email' : 'Renvoyer l’e-mail de confirmation') }}</button></div> }
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+        <label for="login-email">{{ i18n.locale() === 'en' ? 'Email address' : 'Adresse e-mail' }}</label>
+        <input id="login-email" type="email" autocomplete="email" formControlName="email" [attr.aria-invalid]="submitted() && loginForm.controls.email.invalid">
+        @if (submitted() && loginForm.controls.email.invalid) { <small>{{ i18n.locale() === 'en' ? 'Enter a valid email address.' : 'Saisissez une adresse e-mail valide.' }}</small> }
+        <label for="login-password">{{ i18n.locale() === 'en' ? 'Password' : 'Mot de passe' }}</label>
+        <input id="login-password" type="password" autocomplete="current-password" formControlName="password" [attr.aria-invalid]="submitted() && loginForm.controls.password.invalid">
+        @if (submitted() && loginForm.controls.password.invalid) { <small>{{ i18n.locale() === 'en' ? 'Enter your password.' : 'Saisissez votre mot de passe.' }}</small> }
+        <button class="submit-button" type="submit" [disabled]="clientAuth.loading() || roleChecking() || !backend.configured()">{{ roleChecking() ? (i18n.locale() === 'en' ? 'Verifying access…' : 'Vérification…') : clientAuth.loading() ? (i18n.locale() === 'en' ? 'Signing in…' : 'Connexion…') : (i18n.locale() === 'en' ? 'Sign in' : 'Se connecter') }} <span aria-hidden="true">↗</span></button>
+      </form>
+      <div class="auth-links"><a [routerLink]="['/auth/forgot-password']" [queryParams]="{returnUrl: returnTo}">{{ i18n.locale() === 'en' ? 'Forgot password?' : 'Mot de passe oublié ?' }}</a><p>{{ i18n.locale() === 'en' ? 'New to the portfolio?' : 'Nouveau sur le portfolio ?' }} <a [routerLink]="['/auth/register']" [queryParams]="{returnUrl: returnTo}">{{ i18n.locale() === 'en' ? 'Create an account' : 'Créer un compte' }}</a></p></div>
+    } @else if (mode === 'register') {
+      <h1>{{ i18n.locale() === 'en' ? 'Start a conversation.' : 'Parlons de votre projet.' }}</h1>
+      <p class="auth-copy">{{ i18n.locale() === 'en' ? 'Create a client account to send a message. Your email must be confirmed first.' : 'Créez un compte client pour envoyer un message. Vous devrez d’abord confirmer votre adresse e-mail.' }}</p>
+      @if (clientAuth.confirmationPending()) { <div class="auth-success" role="status"><b>{{ i18n.locale() === 'en' ? 'Check your inbox' : 'Consultez votre boîte de réception' }}</b><p>{{ i18n.locale() === 'en' ? 'We sent a confirmation link. Confirm your email before signing in.' : 'Un lien de confirmation vous a été envoyé. Confirmez votre adresse avant de vous connecter.' }}</p><button type="button" class="inline-action" [disabled]="clientAuth.loading()" (click)="resendConfirmation()">{{ clientAuth.loading() ? (i18n.locale() === 'en' ? 'Sending…' : 'Envoi…') : (i18n.locale() === 'en' ? 'Resend confirmation email' : 'Renvoyer l’e-mail de confirmation') }}</button></div> }
+      @if (errorMessage()) { <div class="auth-error" role="alert">{{ errorMessage() }}</div> }
+      @if (!clientAuth.confirmationPending()) {
+        <form [formGroup]="registerForm" (ngSubmit)="submitRegistration()" novalidate>
+          <label for="register-name">{{ i18n.locale() === 'en' ? 'Your name' : 'Votre nom' }}</label>
+          <input id="register-name" type="text" autocomplete="name" formControlName="name" [attr.aria-invalid]="submitted() && registerForm.controls.name.invalid">
+          @if (submitted() && registerForm.controls.name.invalid) { <small>{{ i18n.locale() === 'en' ? 'Enter your name (100 characters maximum).' : 'Saisissez votre nom (100 caractères maximum).' }}</small> }
+          <label for="register-email">{{ i18n.locale() === 'en' ? 'Email address' : 'Adresse e-mail' }}</label>
+          <input id="register-email" type="email" autocomplete="email" formControlName="email" [attr.aria-invalid]="submitted() && registerForm.controls.email.invalid">
+          @if (submitted() && registerForm.controls.email.invalid) { <small>{{ i18n.locale() === 'en' ? 'Enter a valid email address.' : 'Saisissez une adresse e-mail valide.' }}</small> }
+          <label for="register-password">{{ i18n.locale() === 'en' ? 'Password' : 'Mot de passe' }}</label>
+          <input id="register-password" type="password" autocomplete="new-password" formControlName="password" [attr.aria-invalid]="submitted() && registerForm.controls.password.invalid">
+          <small class="password-hint">{{ i18n.locale() === 'en' ? '12+ characters, upper and lower case, a number, and a symbol.' : '12 caractères minimum, majuscule, minuscule, chiffre et symbole.' }}</small>
+          @if (submitted() && registerForm.controls.password.invalid) { <small>{{ i18n.locale() === 'en' ? 'Choose a password that meets the strength requirements.' : 'Choisissez un mot de passe conforme aux critères de sécurité.' }}</small> }
+          <button class="submit-button" type="submit" [disabled]="clientAuth.loading() || !backend.configured()">{{ clientAuth.loading() ? (i18n.locale() === 'en' ? 'Creating account…' : 'Création du compte…') : (i18n.locale() === 'en' ? 'Create account' : 'Créer un compte') }} <span aria-hidden="true">↗</span></button>
+        </form>
+      }
+      <div class="auth-links"><p>{{ i18n.locale() === 'en' ? 'Already have an account?' : 'Vous avez déjà un compte ?' }} <a [routerLink]="['/auth/login']" [queryParams]="{returnUrl: returnTo}">{{ i18n.locale() === 'en' ? 'Sign in' : 'Se connecter' }}</a></p></div>
+    } @else {
+      <h1>{{ i18n.locale() === 'en' ? 'Reset your password.' : 'Réinitialisez votre mot de passe.' }}</h1>
+      <p class="auth-copy">{{ i18n.locale() === 'en' ? 'Enter your account email and we will send a secure reset link.' : 'Saisissez l’e-mail du compte pour recevoir un lien sécurisé.' }}</p>
+      @if (clientAuth.feedback() === 'recovery-sent') { <div class="auth-success" role="status">{{ i18n.locale() === 'en' ? 'If an account exists for that email, a password reset link is on its way.' : 'Si un compte existe pour cette adresse, un lien de réinitialisation a été envoyé.' }}</div> }
+      @if (errorMessage()) { <div class="auth-error" role="alert">{{ errorMessage() }}</div> }
+      <form [formGroup]="forgotForm" (ngSubmit)="submitForgotPassword()" novalidate>
+        <label for="forgot-email">{{ i18n.locale() === 'en' ? 'Email address' : 'Adresse e-mail' }}</label>
+        <input id="forgot-email" type="email" autocomplete="email" formControlName="email" [attr.aria-invalid]="submitted() && forgotForm.controls.email.invalid">
+        @if (submitted() && forgotForm.controls.email.invalid) { <small>{{ i18n.locale() === 'en' ? 'Enter a valid email address.' : 'Saisissez une adresse e-mail valide.' }}</small> }
+        <button class="submit-button" type="submit" [disabled]="clientAuth.loading() || !backend.configured()">{{ clientAuth.loading() ? (i18n.locale() === 'en' ? 'Sending…' : 'Envoi…') : (i18n.locale() === 'en' ? 'Send reset link' : 'Envoyer le lien') }} <span aria-hidden="true">↗</span></button>
+      </form>
+      <div class="auth-links"><p><a [routerLink]="['/auth/login']" [queryParams]="{returnUrl: returnTo}">← {{ i18n.locale() === 'en' ? 'Back to sign in' : 'Retour à la connexion' }}</a></p></div>
+    }
+  </section>
+  <a class="back-link" routerLink="/">{{ i18n.locale() === 'en' ? '← Back to the portfolio' : '← Retour au portfolio' }}</a>
+</main>

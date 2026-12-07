@@ -1,12 +1,16 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, type WritableSignal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientAuth, ClientAuthMode, safeClientReturnUrl } from '../../core/services/client-auth';
 import { Auth } from '../../core/services/auth';
 import { LocaleService } from '../../core/services/locale';
 import { SupabaseClientService } from '../../core/services/supabase-client';
-
-const securePassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{12,}$/;
+import { togglePasswordVisibility as toggleVisibility } from '../../core/utils/toggle-password-visibility';
+import {
+  isStrongPassword as passwordIsStrong,
+  passwordCriteria as passwordRules,
+  passwordRegex,
+} from '../../core/validators/password-rules';
 
 @Component({
   selector: 'app-auth-page',
@@ -27,6 +31,12 @@ export class AuthPage {
   readonly submitted = signal(false);
   readonly roleChecking = signal(false);
   readonly roleVerificationFailed = signal(false);
+  readonly passwordVisibility = {
+    login: signal(false),
+    register: signal(false),
+    registerConfirmation: signal(false),
+  };
+  readonly passwordCriteria = passwordRules;
   readonly initialRedirect: Promise<void> | null;
 
   readonly loginForm = this.fb.nonNullable.group({
@@ -36,7 +46,8 @@ export class AuthPage {
   readonly registerForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    password: ['', [Validators.required, Validators.pattern(securePassword)]],
+    password: ['', [Validators.required, Validators.pattern(passwordRegex)]],
+    confirmPassword: ['', [Validators.required]],
   });
   readonly forgotForm = this.fb.nonNullable.group({ email: ['', [Validators.required, Validators.email, Validators.maxLength(254)] ] });
 
@@ -90,7 +101,7 @@ export class AuthPage {
 
   async submitRegistration(): Promise<void> {
     this.submitted.set(true); this.clientAuth.clearFeedback(); this.registerForm.markAllAsTouched();
-    if (this.registerForm.invalid || this.clientAuth.loading()) return;
+    if (this.registrationSubmitDisabled()) return;
     const result = await this.clientAuth.register(
       this.registerForm.controls.name.value,
       this.registerForm.controls.email.value,
@@ -111,6 +122,40 @@ export class AuthPage {
   }
 
   toggleLocale(): void { this.i18n.toggle(); }
+  togglePasswordVisibility(visibility: WritableSignal<boolean>): void {
+    toggleVisibility(visibility);
+  }
+
+  passwordCriteriaMetCount(password: string): number {
+    return this.passwordCriteria.filter(criterion => criterion.test(password)).length;
+  }
+
+  registerPasswordsMatch(): boolean {
+    const password = this.registerForm.controls.password.value;
+    const confirmation = this.registerForm.controls.confirmPassword.value;
+    return confirmation.length > 0 && password === confirmation;
+  }
+
+  registerConfirmationInvalid(): boolean {
+    const confirmation = this.registerForm.controls.confirmPassword;
+    return (confirmation.value.length > 0 && !this.registerPasswordsMatch()) ||
+      ((this.submitted() || confirmation.touched) && confirmation.invalid);
+  }
+
+  registerConfirmationDescribedBy(): string | null {
+    const confirmation = this.registerForm.controls.confirmPassword;
+    const descriptions: string[] = [];
+    if (confirmation.value.length > 0) descriptions.push('register-confirm-password-status');
+    if ((this.submitted() || confirmation.touched) && confirmation.invalid) descriptions.push('register-confirm-password-error');
+    return descriptions.length > 0 ? descriptions.join(' ') : null;
+  }
+
+  registrationSubmitDisabled(): boolean {
+    const password = this.registerForm.controls.password.value;
+    return this.clientAuth.loading() || !this.backend.configured() || this.registerForm.invalid ||
+      !passwordIsStrong(password) || !this.registerPasswordsMatch();
+  }
+
   errorMessage(): string {
     const value = this.clientAuth.error();
     if (!value) return '';

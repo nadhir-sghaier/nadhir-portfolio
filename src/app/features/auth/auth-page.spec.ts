@@ -22,6 +22,7 @@ describe('shared login role redirection', () => {
     initialUser: { id: string } | null = null,
     queryValues: Record<string, string> = {},
     authorization: 'admin' | 'client' | 'error' = 'client',
+    authMode: 'login' | 'register' = 'login',
   ) => {
     if (injector) {
       injector.destroy();
@@ -63,7 +64,7 @@ describe('shared login role redirection', () => {
     };
     injector = Injector.create({ providers: [
       { provide: FormBuilder, useValue: new FormBuilder() },
-      { provide: ActivatedRoute, useValue: { snapshot: { data: { authMode: 'login' }, queryParamMap } } },
+      { provide: ActivatedRoute, useValue: { snapshot: { data: { authMode }, queryParamMap } } },
       { provide: Router, useValue: router },
       { provide: ClientAuth, useValue: clientAuth },
       { provide: Auth, useValue: auth },
@@ -112,6 +113,60 @@ describe('shared login role redirection', () => {
     expect(page.errorMessage()).toBe('Email or password is incorrect.');
     expect(auth.checkAdmin).not.toHaveBeenCalled();
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('toggles password visibility through the reusable field state', () => {
+    const visibility = page.passwordVisibility.login;
+    expect(visibility()).toBe(false);
+    page.togglePasswordVisibility(visibility);
+    expect(visibility()).toBe(true);
+    page.togglePasswordVisibility(visibility);
+    expect(visibility()).toBe(false);
+  });
+
+  it('keeps register password visibility toggles independent', () => {
+    createPage(null, {}, 'client', 'register');
+    const passwordVisibility = page.passwordVisibility.register;
+    const confirmationVisibility = page.passwordVisibility.registerConfirmation;
+
+    page.togglePasswordVisibility(passwordVisibility);
+    expect(passwordVisibility()).toBe(true);
+    expect(confirmationVisibility()).toBe(false);
+
+    page.togglePasswordVisibility(confirmationVisibility);
+    expect(passwordVisibility()).toBe(true);
+    expect(confirmationVisibility()).toBe(true);
+  });
+
+  it('updates registration criteria and blocks submission until confirmation matches', () => {
+    createPage(null, {}, 'client', 'register');
+    page.registerForm.setValue({
+      name: 'Client Name',
+      email: 'client@example.test',
+      password: 'Pass',
+      confirmPassword: 'Pass',
+    });
+
+    expect(page.passwordCriteriaMetCount(page.registerForm.controls.password.value)).toBe(2);
+    expect(page.registrationSubmitDisabled()).toBe(true);
+
+    page.registerForm.controls.password.setValue('Password123!');
+    page.registerForm.controls.confirmPassword.setValue('Password123?');
+    expect(page.passwordCriteriaMetCount(page.registerForm.controls.password.value)).toBe(5);
+    expect(page.registerPasswordsMatch()).toBe(false);
+    expect(page.registrationSubmitDisabled()).toBe(true);
+
+    page.registerForm.controls.confirmPassword.setValue('Password123!');
+    expect(page.registerPasswordsMatch()).toBe(true);
+    expect(page.registrationSubmitDisabled()).toBe(false);
+  });
+
+  it('associates a touched empty confirmation with its validation message', () => {
+    createPage(null, {}, 'client', 'register');
+    page.registerForm.controls.confirmPassword.markAsTouched();
+
+    expect(page.registerConfirmationInvalid()).toBe(true);
+    expect(page.registerConfirmationDescribedBy()).toBe('register-confirm-password-error');
   });
 
   it('automatically redirects an already authenticated administrator away from login', async () => {
